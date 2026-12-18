@@ -1,0 +1,29 @@
+name: medical-image-integration
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ehr
+      POSTGRES_USER: ehr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ehr_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ehr -d ehr"]
+      interval: 5s
+      retries: 12
+    networks: [backend]
+  ehr-api:
+    build: ./ehr
+    environment:
+      DATABASE_URL: postgresql+psycopg://ehr:${POSTGRES_PASSWORD}@postgres:5432/ehr
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+volumes:
+  ehr_db:
+networks:
+  backend:
