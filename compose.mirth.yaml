@@ -1,0 +1,38 @@
+# Additive overlay: leaves the existing EHR compose.yaml unchanged.
+services:
+  mirth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mirthdb
+      POSTGRES_USER: mirthdb
+      POSTGRES_PASSWORD: ${MIRTH_DB_PASSWORD:?Set MIRTH_DB_PASSWORD in .env}
+    volumes:
+      - mirth_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mirthdb -d mirthdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+  mirth:
+    image: nextgenhealthcare/connect:4.5.2
+    environment:
+      DATABASE: postgres
+      DATABASE_URL: jdbc:postgresql://mirth-db:5432/mirthdb
+      DATABASE_USERNAME: mirthdb
+      DATABASE_PASSWORD: ${MIRTH_DB_PASSWORD:?Set MIRTH_DB_PASSWORD in .env}
+      DATABASE_MAX_RETRY: '10'
+      DATABASE_RETRY_WAIT: '10000'
+      VMOPTIONS: -Xmx1024m
+    depends_on:
+      mirth-db:
+        condition: service_healthy
+    volumes:
+      - mirth_appdata:/opt/connect/appdata
+    ports:
+      - '127.0.0.1:8443:8443'
+      - '127.0.0.1:6661:6661'
+    networks: [backend]
+volumes:
+  mirth_db:
+  mirth_appdata:
