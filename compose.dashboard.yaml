@@ -1,0 +1,18 @@
+# Additive dashboard overlay. Only localhost is exposed on the host.
+services:
+  dashboard-api:
+    build: ./dashboard-api
+    environment:
+      EHR_URL: http://ehr-api:8000
+      PILLCAM_URL: http://pillcam-sim:8000
+      ORTHANC_URL: http://orthanc:8042
+    networks: [backend]
+    restart: unless-stopped
+  dashboard:
+    build: ./dashboard
+    ports:
+      - '127.0.0.1:3100:80'
+    depends_on:
+      - dashboard-api
+    networks: [backend]
+    restart: unless-stopped
