@@ -1,0 +1,23 @@
+# Additive PACS overlay. Demo only: HTTP bound to Ubuntu loopback.
+services:
+  orthanc:
+    image: orthancteam/orthanc:26.12.0
+    environment:
+      ORTHANC_JSON: |
+        {
+          "Name": "Medical Image Integration Demo PACS",
+          "RemoteAccessAllowed": true,
+          "AuthenticationEnabled": false,
+          "DicomAet": "DEMOPACS",
+          "DicomWeb": {"Enable": true, "Root": "/dicom-web/"}
+        }
+      DICOM_WEB_PLUGIN_ENABLED: 'true'
+    volumes:
+      - orthanc_data:/var/lib/orthanc/db
+    ports:
+      - '127.0.0.1:8042:8042'
+      - '127.0.0.1:4242:4242'
+    restart: unless-stopped
+    networks: [backend]
+volumes:
+  orthanc_data:
