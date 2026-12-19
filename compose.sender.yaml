@@ -1,0 +1,19 @@
+# Use with compose.yaml and compose.mirth.yaml
+services:
+  ehr-hl7-sender:
+    build: ./ehr
+    command: ["python", "-m", "app.sender"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://ehr:${POSTGRES_PASSWORD}@postgres:5432/ehr
+      HL7_HOST: mirth
+      HL7_PORT: '6661'
+      HL7_POLL_SECONDS: '5'
+      HL7_TIMEOUT_SECONDS: '10'
+      HL7_MAX_ATTEMPTS: '3'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mirth:
+        condition: service_started
+    restart: unless-stopped
+    networks: [backend]
